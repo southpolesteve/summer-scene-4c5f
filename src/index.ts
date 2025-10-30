@@ -1,4 +1,5 @@
 import { Container, getContainer } from '@cloudflare/containers';
+import { env } from 'cloudflare:workers';
 
 export class CronContainer extends Container {
   sleepAfter = '10s';
@@ -14,17 +15,16 @@ export class CronContainer extends Container {
 
 export default {
   async fetch(): Promise<Response> {
-    return new Response("This Worker runs a cron job to execute a container on a schedule.");
-  },
-
-  async scheduled(_controller: any, env: { CRON_CONTAINER: DurableObjectNamespace<CronContainer> }) {
     let container = getContainer(env.CRON_CONTAINER);
+    let random = Math.random().toString(36)
+    console.log("Called with random value: ", random)
     await container.start({
       envVars: {
-        LOCATION: "The Cloudflare San Francisco Office",
-        LATITUDE: "37.780259",
-        LONGITUDE: "-122.390519",
+        RANDOM: random
       }
     })
+    return new Response(`Started container with ${random}`);
   },
+
+
 };
